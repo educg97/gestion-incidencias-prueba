@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: incidencias
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    ports:
+      - "5432:5432"
+	  
+  kafka:
+    image: apache/kafka:4.1.0
+    ports:
+      - "9092:9092"
