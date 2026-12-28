@@ -31,14 +31,16 @@ public class Incidencia {
 	private String tecnico;
 	private LocalDateTime fechaCreacion;
 	private LocalDateTime fechaResolucion;
+	private LocalDateTime fechaLimite;
 	
-	public Incidencia(String titulo, String descripcion, PrioridadIncidencia prioridad, String usuario) {
+	public Incidencia(String titulo, String descripcion, PrioridadIncidencia prioridad, String usuario, LocalDateTime fechaCreacion, LocalDateTime fechaLimite) {
 		this.titulo = titulo;
 		this.descripcion = descripcion;
 		this.prioridad = prioridad;
 		this.usuario = usuario;
 		this.estado = EstadoIncidencia.ABIERTA;
-		this.fechaCreacion = LocalDateTime.now();
+		this.fechaCreacion = fechaCreacion;
+		this.fechaLimite = fechaLimite;
 	}
 	
 	public void asignarTecnico(String tecnico) {

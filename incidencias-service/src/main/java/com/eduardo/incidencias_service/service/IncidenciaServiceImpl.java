@@ -2,6 +2,8 @@ package com.eduardo.incidencias_service.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,21 +12,27 @@ import com.eduardo.incidencias_service.dto.AsignarTecnicoRequest;
 import com.eduardo.incidencias_service.dto.NuevaIncidencia;
 import com.eduardo.incidencias_service.exception.IncidenciaNoEncontradaException;
 import com.eduardo.incidencias_service.model.Incidencia;
+import com.eduardo.incidencias_service.model.PrioridadIncidencia;
 import com.eduardo.incidencias_service.repository.IncidenciaRepository;
+import com.eduardo.incidencias_service.service.plazo_prioridad.PlazoStrategy;
 
 @Service
 public class IncidenciaServiceImpl implements IncidenciaService {
 	
 	private final IncidenciaRepository incidenciasRepo;
+	private final Map<PrioridadIncidencia, PlazoStrategy> estrategiasFechaLimite;
 	
-    public IncidenciaServiceImpl(IncidenciaRepository incidenciasRepo) {
+    public IncidenciaServiceImpl(IncidenciaRepository incidenciasRepo, List<PlazoStrategy> lista) {
         this.incidenciasRepo = incidenciasRepo;
+        this.estrategiasFechaLimite = lista.stream().collect(Collectors.toMap(PlazoStrategy::prioridadIncidencia, strategy -> strategy));
     }
 
 	@Override
 	@Transactional
 	public Incidencia reportarNuevaIncidencia(NuevaIncidencia datos) {
-		return incidenciasRepo.save(new Incidencia(datos.titulo(), datos.descripcion(), datos.prioridad(), datos.usuario()));
+		LocalDateTime fechaCreacion = LocalDateTime.now();
+		LocalDateTime fechaLimite = estrategiasFechaLimite.get(datos.prioridad()).calcularFechaLimite(fechaCreacion);
+		return incidenciasRepo.save(new Incidencia(datos.titulo(), datos.descripcion(), datos.prioridad(), datos.usuario(), fechaCreacion, fechaLimite));
 	}
 
 	@Override

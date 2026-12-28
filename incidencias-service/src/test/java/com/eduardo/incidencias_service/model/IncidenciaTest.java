@@ -10,7 +10,9 @@ import com.eduardo.incidencias_service.exception.TransicionNoPermitidaException;
 
 class IncidenciaTest {
 
-    private final Incidencia incidenciaMock = new Incidencia("Correo no funciona", "No puedo acceder al correo", PrioridadIncidencia.ALTA, "Ana");
+	private final LocalDateTime fechaCreacionIncidenciaMock = LocalDateTime.now();
+	private final LocalDateTime fechaLimiteIncidenciaAltaMock = fechaCreacionIncidenciaMock.plusHours(4);
+    private final Incidencia incidenciaMock = new Incidencia("Correo no funciona", "No puedo acceder al correo", PrioridadIncidencia.ALTA, "Ana", fechaCreacionIncidenciaMock, fechaLimiteIncidenciaAltaMock);
 
     @Test
     void naceAbiertaYSinTecnico() {

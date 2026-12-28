@@ -15,6 +15,7 @@ public record IncidenciaResponse(
     String usuario,
     String tecnico,
     LocalDateTime fechaCreacion,
+    LocalDateTime fechaLimite,
     LocalDateTime fechaResolucion
 ) {
 
@@ -28,6 +29,7 @@ public record IncidenciaResponse(
             incidencia.getUsuario(),
             incidencia.getTecnico(),
             incidencia.getFechaCreacion(),
+            incidencia.getFechaLimite(),
             incidencia.getFechaResolucion()
         );
     }

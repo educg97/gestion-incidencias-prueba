@@ -8,11 +8,13 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -24,17 +26,30 @@ import com.eduardo.incidencias_service.model.EstadoIncidencia;
 import com.eduardo.incidencias_service.model.Incidencia;
 import com.eduardo.incidencias_service.model.PrioridadIncidencia;
 import com.eduardo.incidencias_service.repository.IncidenciaRepository;
+import com.eduardo.incidencias_service.service.plazo_prioridad.PlazoAltaStrategy;
+import com.eduardo.incidencias_service.service.plazo_prioridad.PlazoBajaStrategy;
+import com.eduardo.incidencias_service.service.plazo_prioridad.PlazoMediaStrategy;
 
 @ExtendWith(MockitoExtension.class)
 public class IncidenciaServiceImplTest {
 	@Mock IncidenciaRepository incidenciasRepo;
-	@InjectMocks IncidenciaServiceImpl incidenciaService;
+	// @InjectMocks IncidenciaServiceImpl incidenciaService;
+	IncidenciaServiceImpl incidenciaService;
 	
 	NuevaIncidencia nuevaIncidencia = new NuevaIncidencia("Incidencia de tests", "Esta es una incidencia de pruebas", PrioridadIncidencia.BAJA, "Edu");
 	
-	private final Incidencia incidenciaMock = new Incidencia("Correo no funciona", "No puedo acceder al correo", PrioridadIncidencia.ALTA, "Ana");
+	private final LocalDateTime fechaCreacionIncidenciaMock = LocalDateTime.now();
+	private final LocalDateTime fechaLimiteIncidenciaAltaMock = fechaCreacionIncidenciaMock.plusHours(4);
+	// private final LocalDateTime fechaLimiteIncidenciaMediaMock = fechaCreacionIncidenciaMock.plusHours(24);
+	// private final LocalDateTime fechaLimiteIncidenciaBajaMock = fechaCreacionIncidenciaMock.plusHours(72);
+	private final Incidencia incidenciaMock = new Incidencia("Correo no funciona", "No puedo acceder al correo", PrioridadIncidencia.ALTA, "Ana", fechaCreacionIncidenciaMock, fechaLimiteIncidenciaAltaMock);
 	
 	AsignarTecnicoRequest asignarTecnicoBody = new AsignarTecnicoRequest("Técnico de pruebas");
+	
+	@BeforeEach
+    void preparar() {
+		incidenciaService = new IncidenciaServiceImpl(incidenciasRepo, List.of(new PlazoAltaStrategy(), new PlazoMediaStrategy(), new PlazoBajaStrategy()));
+    }
 	
 	
 	@Test
@@ -51,6 +66,8 @@ public class IncidenciaServiceImplTest {
         assertEquals(EstadoIncidencia.ABIERTA, incidenciaCreada.getEstado());
         // Check that new incidencia does not have tecnico
         assertNull(incidenciaCreada.getTecnico());
+     // Check that new incidencia fecha limite = fecha creación + 72H (prioridad BAJA strategy)
+        assertEquals(incidenciaCreada.getFechaCreacion().plusHours(72), incidenciaCreada.getFechaLimite());
         // Verify that reportarNuevaIncidencia() called the repository's save() method with a Reserva object
         verify(incidenciasRepo).save(any(Incidencia.class));
 	}
