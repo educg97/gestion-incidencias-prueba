@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import com.eduardo.incidencias_service.dto.AsignarTecnicoRequest;
 import com.eduardo.incidencias_service.dto.NuevaIncidencia;
@@ -35,6 +36,7 @@ public class IncidenciaServiceImplTest {
 	@Mock IncidenciaRepository incidenciasRepo;
 	// @InjectMocks IncidenciaServiceImpl incidenciaService;
 	IncidenciaServiceImpl incidenciaService;
+	@Mock ApplicationEventPublisher eventos;
 	
 	NuevaIncidencia nuevaIncidencia = new NuevaIncidencia("Incidencia de tests", "Esta es una incidencia de pruebas", PrioridadIncidencia.BAJA, "Edu");
 	
@@ -48,7 +50,7 @@ public class IncidenciaServiceImplTest {
 	
 	@BeforeEach
     void preparar() {
-		incidenciaService = new IncidenciaServiceImpl(incidenciasRepo, List.of(new PlazoAltaStrategy(), new PlazoMediaStrategy(), new PlazoBajaStrategy()));
+		incidenciaService = new IncidenciaServiceImpl(incidenciasRepo, List.of(new PlazoAltaStrategy(), new PlazoMediaStrategy(), new PlazoBajaStrategy()), eventos);
     }
 	
 	

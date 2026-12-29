@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        proyecto: [incidencias-service]
+        proyecto: [incidencias-service, notificaciones-incidencias-service]
     services:
       postgres:
         image: postgres:17
