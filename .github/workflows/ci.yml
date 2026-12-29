@@ -31,10 +31,10 @@ jobs:
           cache: maven
       - run: bash ./mvnw -B test
         working-directory: ${{ matrix.proyecto }}
-        
-imagenes:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - run: docker compose build
+
+  imagenes:
+      needs: test
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v5
+        - run: docker compose build
