@@ -10,10 +10,12 @@ import com.eduardo.incidencias_service.service.IncidenciaService;
 public class AccionesTools {
     private final IncidenciaService service;
     private final AccionesPendientes pendientes;
+    private final TecnicoTools tecnicos;
 
-    public AccionesTools(IncidenciaService service, AccionesPendientes pendientes) {
+    public AccionesTools(IncidenciaService service, AccionesPendientes pendientes, TecnicoTools tecnicos) {
         this.service = service;
         this.pendientes = pendientes;
+        this.tecnicos = tecnicos;
     }
 
     @Tool(description = """
@@ -31,6 +33,7 @@ public class AccionesTools {
     public String proponerAsignacion(Long id, String tecnico) {
         System.out.println("TOOL proponerAsignacion " + id + " " + tecnico);
         if (tecnico == null || tecnico.isBlank()) return "Falta el nombre del técnico";
+        if (!tecnicos.existe(tecnico)) return "Ese técnico no existe. Usa listarTecnicos";
         return pendientes.registrar("Asignar " + tecnico + " a la incidencia " + id,
                 () -> service.asignarTecnico(id, new AsignarTecnicoRequest(tecnico)));
     }

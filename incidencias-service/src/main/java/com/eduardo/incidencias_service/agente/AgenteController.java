@@ -2,8 +2,17 @@ package com.eduardo.incidencias_service.agente;
 
 import java.util.Map;
 import java.util.UUID;
+
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/agente")
@@ -11,7 +20,7 @@ public class AgenteController {
     private final ChatClient chat;
     private final AccionesPendientes pendientes;
 
-    public AgenteController(ChatClient.Builder builder, IncidenciaTools tools, AccionesTools accionesTools, AccionesPendientes pendientes) {
+    public AgenteController(ChatClient.Builder builder, IncidenciaTools tools, AccionesTools accionesTools, AccionesPendientes pendientes, TecnicoTools tecnicoTools, SessionService sessionService) {
         this.pendientes = pendientes;
         this.chat = builder
                 .defaultSystem("""
@@ -22,13 +31,18 @@ public class AgenteController {
 					Después, indica que queda pendiente y da el id de la propuesta.
 					Si no puedes hacer algo, dilo.
                     """)
-                .defaultTools(tools, accionesTools)
+                .defaultTools(tools, accionesTools, tecnicoTools)
+                .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
                 .build();
     }
 
     @PostMapping
-    public String preguntar(@RequestBody String pregunta) {
-        return chat.prompt().user(pregunta).call().content();
+    public String preguntar(@RequestBody String pregunta, @RequestHeader(value = "X-Session" /*, defaultValue = "demo" */) String sesion) {
+    	return chat.prompt()
+                .user(pregunta)
+                .advisors(SessionAdvisors.session(sesion))
+                .call()
+                .content();
     }
 
     @GetMapping("/acciones")
