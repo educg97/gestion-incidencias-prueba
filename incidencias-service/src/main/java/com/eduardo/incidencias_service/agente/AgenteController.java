@@ -1,5 +1,6 @@
 package com.eduardo.incidencias_service.agente;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -19,8 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class AgenteController {
     private final ChatClient chat;
     private final AccionesPendientes pendientes;
+    private final SimilaresTools similaresTools;
 
-    public AgenteController(ChatClient.Builder builder, IncidenciaTools tools, AccionesTools accionesTools, AccionesPendientes pendientes, TecnicoTools tecnicoTools, SessionService sessionService) {
+    public AgenteController(ChatClient.Builder builder, IncidenciaTools tools, AccionesTools accionesTools, AccionesPendientes pendientes, TecnicoTools tecnicoTools, SessionService sessionService, SimilaresTools similaresTools) {
         this.pendientes = pendientes;
         this.chat = builder
                 .defaultSystem("""
@@ -31,9 +34,11 @@ public class AgenteController {
 					Después, indica que queda pendiente y da el id de la propuesta.
 					Si no puedes hacer algo, dilo.
                     """)
-                .defaultTools(tools, accionesTools, tecnicoTools)
+                .defaultTools(tools, accionesTools, tecnicoTools, similaresTools)
                 .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
                 .build();
+        
+        this.similaresTools = similaresTools;
     }
 
     @PostMapping
@@ -53,5 +58,10 @@ public class AgenteController {
     @PostMapping("/acciones/{id}/confirmar")
     public String confirmar(@PathVariable UUID id) {
         return pendientes.confirmar(id);
+    }
+    
+    @GetMapping("/similares")
+    public List<String> similares(@RequestParam String problema) {
+        return similaresTools.buscarSimilares(problema);
     }
 }

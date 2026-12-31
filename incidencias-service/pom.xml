@@ -103,6 +103,14 @@
 		  <groupId>org.springframework.ai</groupId>
 		  <artifactId>spring-ai-session-advisor</artifactId>
 		</dependency>
+		<dependency>
+		    <groupId>org.springframework.ai</groupId>
+		    <artifactId>spring-ai-vector-store</artifactId>
+		</dependency>
+		<dependency>
+		  <groupId>org.springframework.ai</groupId>
+		  <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
+		</dependency>
 	</dependencies>
 	
 	<dependencyManagement>
