@@ -37,16 +37,21 @@ services:
 
   incidencias-service:
     build: ./incidencias-service
-    ports: ["8080:8080"]
+    ports: ["127.0.0.1:8080:8080"]   # solo accesible desde tu equipo
     environment:
+      SERVER_ADDRESS: 0.0.0.0        # escucha dentro del contenedor
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/incidencias
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+      SPRING_AI_VECTORSTORE_QDRANT_HOST: qdrant
+      SPRING_AI_OLLAMA_BASE_URL: http://host.docker.internal:11434
     depends_on:
       db:
         condition: service_healthy
       kafka:
         # condition: service_started
         condition: service_healthy
+      qdrant:
+        condition: service_started
 
   notificaciones-incidencias-service:
     build: ./notificaciones-incidencias-service
