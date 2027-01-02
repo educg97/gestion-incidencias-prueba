@@ -48,7 +48,6 @@ public class SimilaresTools {
     @Tool(description = "Busca incidencias ya resueltas parecidas a un problema descrito")
     public synchronized List<String> buscarSimilares(String problema) {
         // "problema" lo rellena qwen a partir de tu pregunta
-        System.out.println("TOOL buscarSimilares " + problema);
 
         // ───────────── 1. INDEXAR lo que falte ─────────────
         for (var i : service.obtenerIncidencias()) {
