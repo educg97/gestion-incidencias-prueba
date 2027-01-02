@@ -18,7 +18,7 @@ import com.eduardo.incidencias_service.service.IncidenciaService;
 /*
  * BÚSQUEDA DE INCIDENCIAS PARECIDAS (RAG)
  *
- *   INDEXAR:  incidencia resuelta → texto → [bge-m3] → vector → store (memoria)
+ *   INDEXAR:  incidencia resuelta → texto → [bge-m3] → vector → store (QDrant)
  *   BUSCAR:   problema → normalizar → [bge-m3] → vector → comparar
  *             → descartar lo que no llegue al umbral → máximo 3
  *   RESPONDER: resultado en texto → [qwen] → respuesta para el usuario
@@ -33,7 +33,7 @@ public class SimilaresTools {
     // De aquí salen las incidencias (PostgreSQL)
     private final IncidenciaService service;
 
-    // Almacén en MEMORIA: guarda texto + vector + metadatos
+    // Almacén en QDrant: guarda texto + vector + metadatos
     private final VectorStore store;
 
     // Ids ya guardados en el almacén, para no repetirlos
